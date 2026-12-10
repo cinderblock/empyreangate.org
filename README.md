@@ -26,14 +26,13 @@ bun run dev
 | Script                          | Description                                                                |
 | ------------------------------- | -------------------------------------------------------------------------- |
 | `bun run dev`                   | Dev server on :5173                                                        |
-| `bun run build`                 | Prerender to `build/client`, then emit 404.html + sitemap                  |
+| `bun run build`                 | Prerender to `build/client`, emit the sitemap, check the build             |
 | `bun run preview`               | Serve the built site on :4180                                              |
 | `bun run test`                  | Playwright, against a fresh build (not the dev server)                     |
 | `bun run test:unit`             | Bun unit tests: render engine, build context                               |
 | `bun run test:gpu`              | The playground tests that need WebGPU, in the installed Chrome (headless)  |
 | `bun run typecheck`             | `react-router typegen && tsc`                                              |
 | `bun run fmt`                   | Format with oxfmt                                                          |
-| `bun run photos`                | Web renditions of `photos/` + the photo manifest                           |
 | `bun run og`                    | Regenerate `public/og.png` from the built hero                             |
 | `bun run launch-check [origin]` | Check a deploy from outside: pages, 404, robots, redirects, Worker secrets |
 | `bun run reports [--days N]`    | Failure reports visitors sent, and the anonymous failure counts            |
@@ -60,8 +59,8 @@ app/
     story.ts                prose, the timeline of appearances
     credits.ts              who made it
     gallery.ts              photo slots, each naming an original in photos/
-    photo-manifest.ts       generated: sizes of the web renditions
   components/GateRender.tsx  The live render: WebGL2 canvas, scene chips, pause
+  components/Picture.tsx  An image imported with `?picture`: AVIF, WebP, fallback
   components/ReportProblem.tsx  "Send a report": the button and its dialog
   components/BrowserCheck.tsx   "What's missing?": the reduced-mode dialog
   gate/
@@ -72,8 +71,8 @@ app/
                             crossfades, ripples; the CPU half of the renderer
   styles/global.css       Everything visual
 photos/                   High-resolution originals, committed (see its README)
-scripts/photos.ts         Resizes photos/ into public/photos/ (gitignored) + manifest
-scripts/postbuild.ts      404.html + sitemap.xml from the prerendered routes
+scripts/postbuild.ts      sitemap.xml, _headers, and the agent docs
+scripts/check-build.ts    Fails the build on a soft 404 or an unoptimised image
 scripts/agent-docs.ts     /llms.txt and /playground/agents.md + JSON, from the patch core
 scripts/og.ts             Screenshots the hero into public/og.png
 scripts/reports.ts        Pulls failure reports and counts (bun run reports)
@@ -553,13 +552,24 @@ bash linux-gpu-check.sh
 
 ## Photos
 
-Originals are committed in `photos/`; there won't be many. `bun run build`
-runs `bun run photos` first, which writes WebP renditions at 800/1600/2400 px
-and a JPEG fallback into `public/photos/` (gitignored, so Cloudflare rebuilds
-them from the originals) and regenerates `app/content/photo-manifest.ts` with
-their dimensions. EXIF, GPS included, is stripped. A slot in
+Originals are committed in `photos/`; there won't be many. A slot in
 `app/content/gallery.ts` points at an original by its slug, and names who
 took it in `by`, which is credited under the caption.
+
+The build turns each original into AVIF, WebP and JPEG at 640 to 2560 px
+(never wider than the original), with hashed names under `/assets/`, through
+[vite-imagetools](https://github.com/JonasKruckenberg/imagetools): gallery.ts
+imports every file in `photos/` with `?picture` (`import.meta.glob`), and
+`<Picture>` (`app/components/Picture.tsx`) renders the `<picture>` with
+explicit width and height, loading lazily. Orientation is applied and EXIF,
+GPS included, is stripped. Encoded files are cached in
+`node_modules/.cache/imagetools`, so only a new photo costs build time.
+
+`scripts/check-build.ts` fails the build on any `<img>` without width and
+height, or any raster image in a page that didn't go through this (a file in
+`public/`, say). This and the `<Picture>` component come from
+[ssg-base](https://github.com/cinderblock/ssg-base); see its README's Images
+section for the `?picture` preset and per-import directives.
 
 ## Deployment
 

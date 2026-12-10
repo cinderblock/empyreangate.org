@@ -2,6 +2,7 @@ import type { MetaFunction } from "react-router";
 import { Link } from "react-router";
 import GateRender from "../components/GateRender";
 import { NowPlaying, PlayLive, useLive } from "../components/LiveLink";
+import { Picture } from "../components/Picture";
 import {
   CREW,
   DONORS,
@@ -9,8 +10,7 @@ import {
   type Credit,
   type Person,
 } from "../content/credits";
-import { PHOTOS } from "../content/gallery";
-import { PHOTO_MANIFEST } from "../content/photo-manifest";
+import { PHOTO_ASSETS, PHOTOS } from "../content/gallery";
 import { ARRAY, SITE } from "../content/site";
 import {
   APPEARANCES,
@@ -203,39 +203,27 @@ function SectionHead({
 
 /** A photo slot: the real picture when its original is in `photos/`, else a labelled frame. */
 function PhotoSlot({ photo }: { photo: (typeof PHOTOS)[number] }) {
-  const asset = photo.asset ? PHOTO_MANIFEST[photo.asset] : undefined;
-  if (!asset || !photo.asset) {
+  const picture = photo.asset ? PHOTO_ASSETS[photo.asset] : undefined;
+  if (!picture) {
     return (
       <div className="photo-frame" data-slot={photo.slot}>
         <span className="photo-slot">Photo coming: {photo.slot}</span>
       </div>
     );
   }
-  const name = photo.asset;
-  const largest = asset.widths[asset.widths.length - 1];
+  // The full-size link opens the largest WebP (the last in its srcset).
+  const full = picture.sources.webp?.split(", ").at(-1)?.split(" ")[0];
   return (
     <a
       className="photo-link"
-      href={`/photos/${name}-${largest}.webp`}
+      href={full ?? picture.img.src}
       aria-label={`${photo.caption} (full size)`}
     >
-      <picture>
-        <source
-          type="image/webp"
-          srcSet={asset.widths
-            .map((w) => `/photos/${name}-${w}.webp ${w}w`)
-            .join(", ")}
-          sizes="(min-width: 60rem) 33vw, (min-width: 40rem) 50vw, 100vw"
-        />
-        <img
-          src={`/photos/${name}-${asset.jpg}.jpg`}
-          alt={photo.caption}
-          width={asset.width}
-          height={asset.height}
-          loading="lazy"
-          decoding="async"
-        />
-      </picture>
+      <Picture
+        src={picture}
+        alt={photo.caption}
+        sizes="(min-width: 60rem) 33vw, (min-width: 40rem) 50vw, 100vw"
+      />
     </a>
   );
 }
@@ -244,7 +232,7 @@ function PhotoSlot({ photo }: { photo: (typeof PHOTOS)[number] }) {
  * are still needed; in production only those with a picture. */
 const SHOWN_PHOTOS =
   SITE.origin === SITE.url
-    ? PHOTOS.filter((p) => p.asset && PHOTO_MANIFEST[p.asset])
+    ? PHOTOS.filter((p) => p.asset && PHOTO_ASSETS[p.asset])
     : PHOTOS;
 
 const nf = new Intl.NumberFormat("en-US");

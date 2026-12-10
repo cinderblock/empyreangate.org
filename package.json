@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "react-router dev",
-    "build": "bun run photos && bun run icons && react-router build && bun run scripts/postbuild.ts && bun run scripts/check-build.ts",
+    "build": "bun run icons && react-router build && bun run scripts/postbuild.ts && bun run scripts/check-build.ts",
     "preview": "vite preview --outDir build/client --port 4180 --strictPort",
     "og": "bun run scripts/og.ts",
     "icons": "bun run scripts/icons.ts",
@@ -13,7 +13,6 @@
     "submissions": "bun run scripts/submissions.ts",
     "reports": "bun run scripts/reports.ts",
     "launch-check": "bun run scripts/launch-check.ts",
-    "photos": "bun run scripts/photos.ts",
     "test": "playwright test",
     "test:unit": "bun test app scripts worker",
     "test:gpu": "playwright test -c playwright.gpu.config.ts playground",
@@ -47,6 +46,7 @@
     "sharp": "^0.35.6",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
+    "vite-imagetools": "^12.0.2",
     "wrangler": "^4.172.1"
   }
 }

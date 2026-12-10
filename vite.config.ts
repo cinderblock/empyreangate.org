@@ -2,6 +2,7 @@ import { reactRouter } from "@react-router/dev/vite";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { defineConfig, searchForWorkspaceRoot, type Plugin } from "vite";
+import { imagetools } from "vite-imagetools";
 import { buildId, siteOrigin } from "./scripts/build-context.ts";
 
 // Developing the playground against a local gate checkout: `PATCH_WEB_DIR`
@@ -99,8 +100,31 @@ function rewritesLikeTheDeploy(): Plugin {
   };
 }
 
+// Widths built for an image imported with `?picture` (ssg-base's preset).
+// Widths larger than the source are clamped to it, so a small image yields
+// fewer files.
+const PICTURE_WIDTHS = [640, 960, 1280, 1920, 2560];
+
 export default defineConfig({
   plugins: [
+    // `import shot from "./shot.jpg?picture"` builds AVIF, WebP, and a
+    // fallback (PNG for PNG sources, JPEG otherwise) at each width, with
+    // hashed file names, auto-oriented and without EXIF, for the <Picture>
+    // component. Directives in the import override these (e.g.
+    // `?w=400;800&picture`). Other image imports are untouched. The
+    // extensions match in any case, as photos/ takes `IMG_1234.JPG`.
+    imagetools({
+      include: /^[^?]+\.(avif|gif|heif|jpe?g|png|tiff?|webp)(\?.*)?$/i,
+      defaultDirectives: async (url, metadata) => {
+        if (!url.searchParams.has("picture")) return new URLSearchParams();
+        const fallback = (await metadata()).format === "png" ? "png" : "jpg";
+        return new URLSearchParams({
+          w: PICTURE_WIDTHS.join(";"),
+          format: `avif;webp;${fallback}`,
+          as: "picture",
+        });
+      },
+    }),
     reactRouter(),
     rewritesLikeTheDeploy(),
     trailingSlashLikeTheDeploy(),
