@@ -131,19 +131,28 @@ The site was already on Workers static assets, with more than the template
 ## Progress
 
 - [x] Confirm the site is from ssg-base; find how it deploys.
-- [x] Dependencies to current (`4c89054`).
-- [x] CI (`2e2fda2`).
-- [x] Real 404 and build check (`d5d8663`).
-- [x] Images (`697f564`).
-- [x] Worker starts under `wrangler dev` (`9542fb1`, pre-existing bug).
+- [x] Dependencies to current (`6f9ff16`).
+- [x] CI (`b43fb50`).
+- [x] Real 404 and build check (`c44b280`).
+- [x] Images (`65e4d71`).
+- [x] Worker starts under `wrangler dev` (`ddd8126`, pre-existing bug).
 - [x] Hosting: `wrangler dev` preview, `_headers`, hosting test, README
-      (`ae9252a`); CI runs the hosting project.
+      (`b42c262`); CI runs the hosting project.
 - [x] Checks: fmt:check, typecheck, unit tests (82 pass), build (with the
       new check), Playwright 350 passed / 5 failed / 36 skipped under load;
       re-run alone, 4 of the 5 pass. The fifth (WebKit, "a patch that cannot
       run says so") fails 1 in 3 even alone: the flake already in
       ISSUES.md, with today's data added.
-- [ ] **Current:** hand back. Pushing needs a yes; merge notes below.
+- [x] Rebased onto `origin/dev` (`db9686f`, 2026-12-10); `bun.lock`
+      re-resolved with `bun install` (patch-web `f0ba4df` seeded in Bun's
+      cache as below). fmt:check, typecheck, 84 unit tests, build, and
+      Playwright chromium + hosting (124 passed, 12 skipped) all pass.
+- [x] Pushed to `dev` (`f99ffbe`) on Cameron's yes; local `dev` synced.
+- [x] Workers Builds run for `f99ffbe` succeeded (2026-12-10 1:55 PM PST
+      (21:55Z)). https://dev.empyreangate.org serves the new build: gallery
+      `<picture>` with AVIF/WebP/JPEG sources, HSTS and COOP headers, an
+      unknown path answers 404 "Nothing here.", and `/404/` redirects to
+      `/404` (the `404.html` file, 200, as in ssg-base).
 
 ## Merging this branch
 
@@ -157,10 +166,11 @@ The site was already on Workers static assets, with more than the template
   (1.4.2 when the site plan was written) still reads it with
   `--frozen-lockfile`. Production stays dark on master either way
   (`wrangler versions upload`), and `dev` is the branch to try it on.
-- **Divergence:** this branch is on local `dev` (`f5a3845`, 3 unpushed
-  commits); `origin/dev` has 14 newer commits, mostly Web dist bumps that
-  rewrite `bun.lock`. Rebase onto the synced `dev` and resolve `bun.lock`
-  by re-running `bun install` (with the Bun/GitHub workaround below).
+- **Divergence (resolved):** the branch was on local `dev` (`f5a3845`, 3
+  unpushed commits) while `origin/dev` had 14 newer commits, mostly Web
+  dist bumps. Rebased onto `origin/dev`, resolving `bun.lock` by keeping
+  upstream's and re-running `bun install` (with the Bun/GitHub workaround
+  below).
 
 ## Findings / gotchas
 
@@ -169,7 +179,10 @@ The site was already on Workers static assets, with more than the template
   'LIVE_TTL_MS': the provided value is not of type 'function or
   ExportedHandler'`. workerd treats every named export of the entry module
   as an entrypoint; a number export breaks it. Since `7a3c37a`
-  (2026-10-17). Fixed in `9542fb1` by not exporting it (nothing imported it).
+  (2026-10-17). Fixed in `ddd8126` by not exporting it (nothing imported it).
+  Not Windows Security: the error is workerd's own config check, Defender's
+  Operational log and `Get-MpThreatDetection` show nothing for workerd or
+  wrangler, and removing the export alone makes it start.
 - **Bun on noook can't complete TLS with github.com hosts** (2026-12-10):
   `bun install` fails with `TLSHandshakeFailed downloading tarball
   @empyrean-gate/patch-web@github:...`; Bun 1.4.4 and 1.4.5 alike, while
@@ -193,8 +206,7 @@ The site was already on Workers static assets, with more than the template
 
 ## Open questions
 
-1. Push `ssg-base-update` (fast-forward `dev` after syncing it)? Recommended:
-   yes, to `dev`, to check the Preview build. Never `master`.
+1. ~~Push to `dev`?~~ Answered yes (2026-12-10); pushed. Never `master`.
 2. Raise the `immutable`-on-404 problem with ssg-base? Recommended: yes, in
    that repo's own thread.
 
