@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "react-router dev",
-    "build": "bun run photos && bun run icons && react-router build && bun run scripts/postbuild.ts",
+    "build": "bun run photos && bun run icons && react-router build && bun run scripts/postbuild.ts && bun run scripts/check-build.ts",
     "preview": "vite preview --outDir build/client --port 4180 --strictPort",
     "og": "bun run scripts/og.ts",
     "icons": "bun run scripts/icons.ts",

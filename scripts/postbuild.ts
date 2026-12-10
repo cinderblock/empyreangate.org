@@ -1,20 +1,17 @@
 /**
  * Post-build fixups that the prerenderer doesn't do itself.
  *
- * 1. Copy the prerendered not-found page to `404.html`, which is the filename
- *    Cloudflare's `not_found_handling: "404-page"` looks for. Without it a
- *    miss gets the empty SPA shell — no heading, nothing without JavaScript.
- * 2. Emit `sitemap.xml` from the prerendered routes, so it can never drift
+ * 1. Emit `sitemap.xml` from the prerendered routes, so it can never drift
  *    out of sync with what actually shipped.
- * 3. Write `_headers`: a few safety headers on every build, plus
+ * 2. Write `_headers`: a few safety headers on every build, plus
  *    `X-Robots-Tag: noindex` on a preview (any branch but master, on Workers
  *    Builds), which also gets a full-disallow robots.txt. See
  *    build-context.ts.
- * 4. Docs for AI agents (`/llms.txt`, `/playground/agents.md` and the JSON
+ * 3. Docs for AI agents (`/llms.txt`, `/playground/agents.md` and the JSON
  *    beside it), generated from the gate's patch core. See agent-docs.ts.
  */
 
-import { copyFile, readdir, writeFile } from "node:fs/promises";
+import { readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { writeAgentDocs } from "./agent-docs";
 import {
@@ -27,11 +24,9 @@ import {
 const OUT = "build/client";
 const SITE = "https://empyreangate.org";
 
-/** Routes deliberately kept out of the sitemap. */
-const EXCLUDE = new Set(["/404", "/admin"]);
-
-await copyFile(join(OUT, "404/index.html"), join(OUT, "404.html"));
-console.log(`Emitted ${join(OUT, "404.html")}`);
+/** Routes deliberately kept out of the sitemap. (The not-found page is
+ * `404.html`, not a directory, so it is never listed.) */
+const EXCLUDE = new Set(["/admin"]);
 
 /** Every prerendered `index.html` is one real URL. */
 async function routes(dir: string, prefix = ""): Promise<string[]> {
