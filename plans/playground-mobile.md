@@ -87,7 +87,7 @@ site yet." Push the site's `dev` only (never its `master`); the gate app's
   motion probably shouldn't appear on desktop, or should be replaced with a
   simulate button"): desktop browsers expose `DeviceOrientationEvent` with
   no sensor behind it, so a phone is judged by `(hover: none) and (pointer:
-coarse)`. There the button is "Use phone motion" (real sensors); anywhere
+  coarse)`. There the button is "Use phone motion" (real sensors); anywhere
   else it is "Simulate phone motion", feeding the runtime's new
   `setMotionSource` a generator (`app/playground/motion.ts`: a slow turn, a
   sway, a nod, a shake every few seconds, in the real sensor path's units).

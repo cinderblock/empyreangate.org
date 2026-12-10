@@ -2,7 +2,7 @@ import { reactRouter } from "@react-router/dev/vite";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { defineConfig, searchForWorkspaceRoot, type Plugin } from "vite";
-import { buildId, siteOrigin } from "./scripts/build-context";
+import { buildId, siteOrigin } from "./scripts/build-context.ts";
 
 // Developing the playground against a local gate checkout: `PATCH_WEB_DIR`
 // names its packages/patch-web (with the wasm built), and these aliases take

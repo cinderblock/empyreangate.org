@@ -70,7 +70,7 @@ one by marking it `in progress — <thread/branch>` before working on it.
 - **What:** `tests/playground.spec.ts:321` ("edits are kept in the browser
   across reloads", failing at line 327) and `:336` ("a patch that cannot run
   says so", failing at line 344: `expect(page.locator(".pnode"))
-.toHaveCount(before - 1)`) failed on `[webkit]` in a full
+  .toHaveCount(before - 1)`) failed on `[webkit]` in a full
   `bunx playwright test playground` run on 2026-10-18 (branch `dj-sim`, off
   dev `68b0fd2`). Re-run alone with `--project=webkit --repeat-each=3`, the
   first failed once in three and the second passed every time. Chromium and

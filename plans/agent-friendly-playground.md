@@ -41,7 +41,7 @@ Every way in exposes the **same tool set**, defined once in the gate's
   https://webmachinelearning.github.io/webmcp/. Not a standard.
 - API: `document.modelContext.registerTool(tool, { signal })`; tool =
   `{ name, title?, description, inputSchema?, execute(input, { signal }),
-annotations?: { readOnlyHint, untrustedContentHint, consequentialHint } }`.
+  annotations?: { readOnlyHint, untrustedContentHint, consequentialHint } }`.
   The result is JSON-serialized. Unregister by aborting the signal.
   `navigator.modelContext` is the older, deprecated location (Chrome 150
   still ships both).

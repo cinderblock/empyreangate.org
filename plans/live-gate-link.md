@@ -34,7 +34,7 @@ Three links between `empyreangate.org` and the gate app running at a show:
   Workstation tokens are read-only; CI applies on `master`. Precedent for a
   Windows box with cloudflared as a service: `plans/noook-t3-tunnel.md`.
 - Show machine: `empyreangate` (Windows 11, headscale 100.64.0.2, `ssh
-empyreangate`). Not ops-managed; the cloudflared install is a manual step
+  empyreangate`). Not ops-managed; the cloudflared install is a manual step
   Cameron runs, like noook.
 - Gate protocol facts used here: the operator port treats loopback as the
   operator (`addr.ip().is_loopback()`); a remote `SetConfig` keeps the

@@ -208,7 +208,7 @@ reduced motion. Falls back to a still SVG of 64 spokes without WebGL2.
   1.25, dot size 3x spacing) and the soft clip keeps real GPUs from blowing out.
 
 - **Workers Previews, not Version URLs, for branch builds.** `wrangler
-preview` (Wrangler ≥ 4.135, open beta, launched 2026-09-22) gives a stable
+  preview` (Wrangler ≥ 4.135, open beta, launched 2026-09-22) gives a stable
   per-branch URL `<branch>-<worker>.<subdomain>.workers.dev` that sends
   `X-Robots-Tag: noindex`. It requires a `previews` block in wrangler.jsonc,
   even empty. Previews are public by default; Cloudflare Access can gate them.
@@ -248,8 +248,8 @@ preview` (Wrangler ≥ 4.135, open beta, launched 2026-09-22) gives a stable
 - **Accidental publish, 2026-10-14 18:00 UTC.** PR #1 (Allison's
   `codex/donate-section`) targeted `master`, the repo's default branch, and
   was merged. Workers Builds built `master@03e00ca` and ran **`npx wrangler
-deploy`**: the dashboard deploy command was never changed to `bunx wrangler
-versions upload`, so the pre-launch guard did not exist. Deployment
+  deploy`**: the dashboard deploy command was never changed to `bunx wrangler
+  versions upload`, so the pre-launch guard did not exist. Deployment
   `53944ab2` put version `a4fd0dcf` at 100%, replacing ops' stub (version
   `10afe06f`, deployment `d889a059`). What went live is `master`'s copy,
   14 commits behind `dev` (James Tramel beside Anthony on "Original design",
