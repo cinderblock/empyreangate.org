@@ -429,7 +429,7 @@ export interface Live {
 /** How long one isolate keeps the floor's answer. The home page asks on
  * every visit; the gate should hear from a few edges a minute, not from
  * every visitor. */
-export const LIVE_TTL_MS = 10_000;
+const LIVE_TTL_MS = 10_000;
 /** How long to wait for the floor; a dark gate must not slow the page. */
 const LIVE_TIMEOUT_MS = 4_000;
 const liveMemo = new Map<string, { at: number; body: Live }>();
@@ -1107,6 +1107,10 @@ async function report(
   return json(200, { ok: true, id });
 }
 
+// The runtime treats every named export of this module as an entrypoint and
+// refuses to start on one that isn't a function or an object: `wrangler dev`
+// fails with "Incorrect type for map entry". Export no plain values (a
+// number, a string) for the tests; wrap them in an object like LIMITS.
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const url = new URL(request.url);
