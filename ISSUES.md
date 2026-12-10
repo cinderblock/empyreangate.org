@@ -80,3 +80,8 @@ one by marking it `in progress — <thread/branch>` before working on it.
 - **To look at:** both change the graph right after the editor loads (one
   adds a node and reloads, the other deletes one) and then count `.pnode`;
   whether WebKit under load is slower than the default 5 s wait there.
+- **Also (2026-12-10, branch `ssg-base-update`, tests on `wrangler dev`):**
+  "a patch that cannot run says so" (now `playground.spec.ts:470`) failed
+  once in three alone on `[webkit]` (`--workers=1 --repeat-each=3`), with
+  `Expected: -1, Received: 10` at `toHaveCount(before - 1)`: `before`, the
+  `.pnode` count taken right after the patch name shows, was 0.

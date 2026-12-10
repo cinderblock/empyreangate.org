@@ -41,10 +41,11 @@ jobs:
       - name: Install Playwright browsers
         run: bunx playwright install --with-deps chromium
 
-      # Playwright builds and previews the site itself, so this exercises the
-      # deployed artifact rather than the dev server.
+      # Playwright builds the site and serves it with wrangler dev, so this
+      # exercises the deployed artifact as Cloudflare serves it, not the dev
+      # server. "hosting" checks status codes and headers.
       - name: Run tests
-        run: bun run test --project=chromium
+        run: bun run test --project=chromium --project=hosting
 
       - name: Upload Playwright report
         if: failure()
