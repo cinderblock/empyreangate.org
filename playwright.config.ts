@@ -1,7 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const hosting = /hosting\.spec\.ts$/;
+
 /**
- * Tests run against the built static site, not the dev server.
+ * Tests run against the built site as Cloudflare serves it, not the dev
+ * server: `bun run preview` is `wrangler dev`, which applies wrangler.jsonc,
+ * `_headers` and `_redirects` and runs the Worker for `/api/*`, as the deploy
+ * does.
  *
  * The build is the artifact Workers Builds deploys, and the only place where
  * assertions like "the 404 page is a real document" mean anything. It also
@@ -19,14 +24,30 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
-    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    {
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"] },
+      testIgnore: hosting,
+    },
+    {
+      name: "firefox",
+      use: { ...devices["Desktop Firefox"] },
+      testIgnore: hosting,
+    },
+    {
+      name: "webkit",
+      use: { ...devices["Desktop Safari"] },
+      testIgnore: hosting,
+    },
+    // Status codes and headers, as Cloudflare serves them (no browser).
+    { name: "hosting", testMatch: hosting },
   ],
   webServer: {
-    command: "bun run build && bun run preview",
+    // The port is set in wrangler.jsonc. An empty LIVE_URL keeps the Worker's
+    // /api/live from asking the real gate; tests that want it live mock it.
+    command: "bun run build && bun run preview --var LIVE_URL:",
     url: "http://localhost:4180",
     reuseExistingServer: false,
-    timeout: 120_000,
+    timeout: 180_000,
   },
 });

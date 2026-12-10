@@ -27,8 +27,8 @@ bun run dev
 | ------------------------------- | -------------------------------------------------------------------------- |
 | `bun run dev`                   | Dev server on :5173                                                        |
 | `bun run build`                 | Prerender to `build/client`, emit the sitemap, check the build             |
-| `bun run preview`               | Serve the built site on :4180                                              |
-| `bun run test`                  | Playwright, against a fresh build (not the dev server)                     |
+| `bun run preview`               | Serve the built site with `wrangler dev` on :4180, Worker included         |
+| `bun run test`                  | Playwright, against a fresh build as `bun run preview` serves it           |
 | `bun run test:unit`             | Bun unit tests: render engine, build context                               |
 | `bun run test:gpu`              | The playground tests that need WebGPU, in the installed Chrome (headless)  |
 | `bun run typecheck`             | `react-router typegen && tsc`                                              |
@@ -174,9 +174,8 @@ one to open it). A reload reopens the place, and Back/Forward move between
 the patches and Sub-patches you opened; a bare `/playground/` reopens the last
 one. The page is the same prerendered `/playground/`: the `playground/*` route
 is a splat, and `public/_redirects` rewrites only those two prefixes to it
-(the files under `/playground/`, like `agents.md`, stay themselves). `vite
-preview` applies the same rewrites (`vite.config.ts`), so the tests exercise
-the real file. A library id only means something in the browser that made
+(the files under `/playground/`, like `agents.md`, stay themselves). The
+tests run against `wrangler dev`, which applies the same file. A library id only means something in the browser that made
 the patch; to share one, Save to disk or Submit. The **📁 Patches** browser
 lists the built-ins and your patches as a tree, by topic or as a list.
 Sub-patches arrive linked to their source (saving the source updates them;
@@ -236,7 +235,7 @@ To try Submit locally, with Turnstile's always-pass test keys:
 ```sh
 echo TURNSTILE_SECRET=1x0000000000000000000000000000000AA > .dev.vars
 VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA bun run build
-bunx wrangler dev --local     # submissions land in .wrangler/state (local R2)
+bun run preview     # wrangler dev: submissions land in .wrangler/state (local R2)
 ```
 
 To develop against a local gate checkout instead of `web-dist`, run
@@ -584,9 +583,14 @@ never deploys and holds no Cloudflare credential.
 | `master`, pre-launch   | `bunx wrangler versions upload` | A new version, **not** made live; empyreangate.org is unchanged                               |
 | `master`, after launch | `bunx wrangler deploy`          | Live at https://empyreangate.org                                                              |
 
-Every build's `_headers` (written by `scripts/postbuild.ts`) sets a few safety
-headers: `nosniff`, a `Referrer-Policy`, and no framing by other sites
-(`frame-ancestors 'none'`, `X-Frame-Options: DENY`). Preview builds also mark
+Every build's `_headers` (written by `scripts/postbuild.ts`) sets the safety
+headers [ssg-base](https://github.com/cinderblock/ssg-base) does, less a
+`Permissions-Policy` (the playground uses the camera, microphone and motion
+sensors) and `immutable` caching for `/assets/*` (it would also pin a missing
+asset's 404): `nosniff`, a `Referrer-Policy`, no framing by other sites
+(`frame-ancestors 'none'`, `X-Frame-Options: DENY`), `base-uri` and
+`object-src 'none'`, HSTS without `includeSubDomains`, and
+`Cross-Origin-Opener-Policy: same-origin`. Preview builds also mark
 themselves unindexable: `X-Robots-Tag: noindex` in `_headers` and a
 disallow-all `robots.txt` whenever Workers Builds is building a branch other
 than master (`scripts/build-context.ts`). Cloudflare adds that header to

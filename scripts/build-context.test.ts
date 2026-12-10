@@ -89,7 +89,12 @@ describe("headersFile", () => {
       expect(file.split("\n")[0]).toBe("/*");
       expect(file.match(/^\S/gm)).toEqual(["/"]);
       expect(file).toContain("X-Content-Type-Options: nosniff");
-      expect(file).toContain("Content-Security-Policy: frame-ancestors 'none'");
+      expect(file).toContain(
+        "Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+      );
+      expect(file).toContain("Strict-Transport-Security: max-age=63072000");
+      expect(file).toContain("Cross-Origin-Opener-Policy: same-origin");
+      expect(file).not.toContain("Permissions-Policy");
     }
   });
 

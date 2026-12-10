@@ -26,7 +26,8 @@ async function reachable(): Promise<boolean> {
 let preview: ReturnType<typeof spawn> | undefined;
 if (!(await reachable())) {
   preview = spawn("bun", ["run", "preview"], { stdio: "ignore", shell: true });
-  for (let i = 0; i < 50 && !(await reachable()); i++) {
+  // wrangler dev takes a few seconds to start the runtime.
+  for (let i = 0; i < 150 && !(await reachable()); i++) {
     await new Promise((r) => setTimeout(r, 200));
   }
   if (!(await reachable())) throw new Error(`preview never came up at ${URL}`);

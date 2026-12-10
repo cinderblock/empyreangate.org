@@ -39,22 +39,35 @@ export function buildId(env: Record<string, string | undefined>): string {
 }
 
 /**
- * `_headers` for a build. Every build gets the same few safety headers: no
- * MIME sniffing, no full URLs in the Referer sent to other sites, and no
- * framing by other sites (`frame-ancestors`, with X-Frame-Options for old
- * browsers). Not a full CSP: the wasm, Turnstile and the analytics beacon
- * Cloudflare injects make one easy to get wrong. No Permissions-Policy
- * either: the playground uses the motion sensors. A preview also says
- * noindex on every response. One `/*` block, since Cloudflare applies every
- * rule that matches and the order of merged headers isn't worth relying on.
+ * `_headers` for a build. Every build gets the same safety headers (those of
+ * ssg-base's `public/_headers`, less what this site can't use): no MIME
+ * sniffing, no full URLs in the Referer sent to other sites, no framing by
+ * other sites (`frame-ancestors`, with X-Frame-Options for old browsers), no
+ * `<base>` or plugins, HTTPS only (HSTS, without includeSubDomains: the
+ * zone's other hostnames are not all this site's to promise), and no shared
+ * browsing context with pages this site opens. Not a full CSP: the wasm,
+ * Turnstile and the analytics beacon Cloudflare injects make one easy to get
+ * wrong. No Permissions-Policy either: the playground uses the camera,
+ * microphone and motion sensors.
+ *
+ * Unlike ssg-base, no `immutable` caching for `/assets/*`: the header lands
+ * on a 404 for a missing asset too (seen under `wrangler dev`), and right
+ * after a deploy a page can briefly ask for an asset that 404s (ISSUES.md),
+ * which a browser would then keep for a year.
+ *
+ * A preview also says noindex on every response. One `/*` block, since
+ * Cloudflare applies every rule that matches and the order of merged
+ * headers isn't worth relying on.
  */
 export function headersFile(kind: BuildKind): string {
   return [
     "/*",
     "  X-Content-Type-Options: nosniff",
     "  Referrer-Policy: strict-origin-when-cross-origin",
-    "  Content-Security-Policy: frame-ancestors 'none'",
+    "  Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
     "  X-Frame-Options: DENY",
+    "  Strict-Transport-Security: max-age=63072000",
+    "  Cross-Origin-Opener-Policy: same-origin",
     ...(kind === "preview" ? ["  X-Robots-Tag: noindex"] : []),
     "",
   ].join("\n");

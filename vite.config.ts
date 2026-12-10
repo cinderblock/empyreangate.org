@@ -1,7 +1,5 @@
 import { reactRouter } from "@react-router/dev/vite";
-import { existsSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { defineConfig, searchForWorkspaceRoot, type Plugin } from "vite";
+import { defineConfig, searchForWorkspaceRoot } from "vite";
 import { imagetools } from "vite-imagetools";
 import { buildId, siteOrigin } from "./scripts/build-context.ts";
 
@@ -40,66 +38,6 @@ const patchWebAlias = patchWebDir
     ]
   : [];
 
-// `vite preview` serves the built site to the Playwright suite. Unlike Workers
-// static assets (html_handling auto-trailing-slash), it answers a bare
-// `/playground` with the SPA fallback, the home page, which React Router then
-// hydrates against the wrong markup. Redirect to the directory form, as the
-// deploy does, so tests see the page a visitor sees.
-function trailingSlashLikeTheDeploy(): Plugin {
-  return {
-    name: "trailing-slash-like-the-deploy",
-    configurePreviewServer(server) {
-      const outDir = resolve(server.config.root, server.config.build.outDir);
-      server.middlewares.use((req, res, next) => {
-        const url = new URL(req.url ?? "/", "http://x");
-        const path = url.pathname;
-        if (
-          path !== "/" &&
-          !path.endsWith("/") &&
-          !/\.[a-z0-9]+$/i.test(path) &&
-          existsSync(join(outDir, path, "index.html"))
-        ) {
-          res.statusCode = 307;
-          res.setHeader("location", `${path}/${url.search}`);
-          res.end();
-          return;
-        }
-        next();
-      });
-    },
-  };
-}
-
-// The deploy also applies `_redirects` (public/_redirects): its rewrites
-// (status 200, a trailing `*`) serve one page for many paths, as the
-// playground's patch URLs need. `vite preview` knows nothing of the file, so
-// apply those rules the same way here; the tests then exercise the real file.
-function rewritesLikeTheDeploy(): Plugin {
-  return {
-    name: "rewrites-like-the-deploy",
-    configurePreviewServer(server) {
-      const outDir = resolve(server.config.root, server.config.build.outDir);
-      const file = join(outDir, "_redirects");
-      const rules = existsSync(file)
-        ? readFileSync(file, "utf8")
-            .split(/\r?\n/)
-            .map((line) => line.trim().split(/\s+/))
-            .filter(
-              ([from, , status]) =>
-                status === "200" && from !== undefined && from.endsWith("*"),
-            )
-            .map(([from, to]) => ({ prefix: from!.slice(0, -1), to: to! }))
-        : [];
-      server.middlewares.use((req, _res, next) => {
-        const url = new URL(req.url ?? "/", "http://x");
-        const rule = rules.find((r) => url.pathname.startsWith(r.prefix));
-        if (rule) req.url = rule.to + url.search;
-        next();
-      });
-    },
-  };
-}
-
 // Widths built for an image imported with `?picture` (ssg-base's preset).
 // Widths larger than the source are clamped to it, so a small image yields
 // fewer files.
@@ -126,8 +64,6 @@ export default defineConfig({
       },
     }),
     reactRouter(),
-    rewritesLikeTheDeploy(),
-    trailingSlashLikeTheDeploy(),
   ],
   resolve: {
     alias: patchWebAlias,

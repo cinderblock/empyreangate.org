@@ -14,7 +14,7 @@
   // the dashboard's deploy command; see README "Deployment".
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "empyreangate-org",
-  "compatibility_date": "2026-10-01",
+  "compatibility_date": "2026-12-09",
   "main": "./worker/index.ts",
   "assets": {
     "directory": "./build/client",
@@ -96,4 +96,8 @@
   "observability": {
     "enabled": true,
   },
+  // `bun run preview`, which the Playwright suite and `bun run og` use.
+  // 4180 rather than Wrangler's default 8787 (often taken on these
+  // machines); all interfaces, so a phone on the LAN can load it.
+  "dev": { "ip": "0.0.0.0", "port": 4180 },
 }
