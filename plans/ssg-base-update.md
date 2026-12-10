@@ -111,8 +111,9 @@ The site was already on Workers static assets, with more than the template
   template's `immutable` caching for `/assets/*`: under `wrangler dev` the
   header also lands on the 404 for a missing asset, and ISSUES.md records
   pages asking for a not-yet-served `/assets/manifest-*.js` right after a
-  deploy, which a browser would then keep for a year. (Worth raising for
-  ssg-base itself.)
+  deploy, which a browser would then keep for a year. ssg-base reproduced
+  it and dropped the rule too (`18c40d7`, 2026-12-10), so this now matches
+  the template.
 - **`bun run preview` = `wrangler dev`: adopt.** Playwright then tests the
   build as Cloudflare serves it, Worker and `_redirects` included, so the
   two `vite preview` plugins that imitated the deploy
