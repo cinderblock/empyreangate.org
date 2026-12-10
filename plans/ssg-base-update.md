@@ -207,8 +207,9 @@ The site was already on Workers static assets, with more than the template
 ## Open questions
 
 1. ~~Push to `dev`?~~ Answered yes (2026-12-10); pushed. Never `master`.
-2. Raise the `immutable`-on-404 problem with ssg-base? Recommended: yes, in
-   that repo's own thread.
+2. ~~Raise the `immutable`-on-404 problem with ssg-base?~~ Answered yes
+   (2026-12-10); sent to ssg-base's thread "ssg-base: build-time image
+   optimisation" (`mcp:aed7ca67-1fed-4106-9af0-f08cd59e77b1`).
 
 ## Things not to do
 
